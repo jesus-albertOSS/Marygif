@@ -1,0 +1,341 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Georgia, serif;
+  background: #fff8fb;
+}
+
+button {
+  font-family: inherit;
+}
+
+.pagina {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background:
+    radial-gradient(circle at 15% 20%, #ffe1ed 0, transparent 25%),
+    radial-gradient(circle at 85% 80%, #f9dce9 0, transparent 30%),
+    #fffafd;
+}
+
+.portada {
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  padding: 45px 20px;
+}
+
+.subtitulo {
+  color: #c889a3;
+  font-size: 12px;
+  letter-spacing: 5px;
+  margin-bottom: 25px;
+}
+
+h1 {
+  color: #bd7895;
+  font-size: clamp(32px, 6vw, 55px);
+  margin-bottom: 12px;
+}
+
+h2 {
+  color: #d78eaa;
+  font-size: clamp(25px, 4vw, 32px);
+  margin-bottom: 20px;
+}
+
+.portada h2 {
+  font-size: clamp(32px, 5vw, 42px);
+  font-style: italic;
+}
+
+.descripcion {
+  color: #977887;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.7;
+}
+
+.decoracion {
+  font-size: 30px;
+  margin: 35px 0;
+}
+
+.invitacion {
+  color: #a78392;
+  margin-bottom: 25px;
+  font-size: 16px;
+}
+
+.boton {
+  background: #e9a6bf;
+  color: white;
+  border: none;
+  padding: 15px 28px;
+  border-radius: 30px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.boton:hover {
+  background: #cf83a2;
+  transform: scale(1.05);
+}
+
+/* REGALOS */
+
+.regalos {
+  width: 100%;
+  max-width: 700px;
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.lista-regalos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 35px auto 0;
+  max-width: 600px;
+}
+
+.regalo {
+  min-height: 125px;
+  padding: 15px;
+  border: 1px solid #f3cada;
+  border-radius: 20px;
+  background: #fff0f5;
+  color: #b87591;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.regalo.activo:hover {
+  transform: translateY(-4px);
+  background: #ffe2ed;
+}
+
+.regalo.bloqueado {
+  background: #f3eff1;
+  color: #aaa0a5;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.icono {
+  font-size: 32px;
+}
+
+/* ÚLTIMO REGALO CENTRADO */
+
+.ultimo-regalo {
+  grid-column: 1 / -1;
+  width: calc(50% - 9px);
+  justify-self: center;
+}
+
+/* PROGRESO */
+
+.progreso {
+  color: #bd879b;
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+/* VENTANA */
+
+.fondo-ventana {
+  position: fixed;
+  inset: 0;
+  background: rgba(105, 63, 83, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.ventana {
+  width: 100%;
+  max-width: 450px;
+  background: #fffafd;
+  border: 1px solid #f1c5d6;
+  border-radius: 25px;
+  padding: 35px 25px;
+  text-align: center;
+  box-shadow: 0 15px 50px #9c627c30;
+  animation: subir 0.4s ease;
+}
+
+.corazon {
+  color: #df9bb5;
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.flor {
+  font-size: 35px;
+  margin: 15px 0;
+}
+
+.ventana p {
+  color: #977887;
+  line-height: 1.9;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.ventana .firma {
+  color: #c66d91;
+  font-style: italic;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* SORPRESA DEL AUDIO */
+
+.sorpresa-audio {
+  margin: 25px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.texto-candado {
+  color: #bd879b !important;
+  font-size: 14px !important;
+  margin-bottom: 8px !important;
+}
+
+.boton-candado {
+  width: 75px;
+  height: 75px;
+  border: 1px solid #e8b8c8;
+  border-radius: 50%;
+  background: #fff0f5;
+  font-size: 32px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px #e9a6bf40;
+}
+
+.boton-candado:hover {
+  transform: scale(1.12);
+  background: #f9dce9;
+  box-shadow: 0 8px 20px #e9a6bf70;
+}
+
+.audio-revelado {
+  width: 100%;
+  animation: aparecerAudio 0.7s ease;
+  text-align: center;
+}
+
+.candado-abierto {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.texto-audio {
+  color: #bd7895 !important;
+  font-weight: bold;
+  margin-bottom: 15px !important;
+}
+
+.audio-revelado audio {
+  width: 100%;
+  max-width: 350px;
+}
+
+@keyframes aparecerAudio {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TELEFONOS */
+
+@media (max-width: 480px) {
+  .pagina {
+    padding: 20px 14px;
+  }
+
+  .regalos {
+    padding: 20px 0;
+  }
+
+  .lista-regalos {
+    gap: 12px;
+  }
+
+  .regalo {
+    min-height: 110px;
+    font-size: 14px;
+    padding: 12px 6px;
+  }
+
+  .icono {
+    font-size: 27px;
+  }
+
+  .ultimo-regalo {
+    width: calc(50% - 6px);
+  }
+
+  .ventana {
+    padding: 28px 20px;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+/* COMPUTADORAS */
+
+@media (min-width: 768px) {
+  .regalos {
+    max-width: 750px;
+  }
+
+  .lista-regalos {
+    gap: 22px;
+  }
+
+  .regalo {
+    min-height: 145px;
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,386 @@
+
+/* SECCION FAMILIAR */
+
+.ventana-familia {
+  width: min(650px, 100%);
+  max-width: 650px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lista-familia {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.tarjeta-familia {
+  border: 1px solid #f3cada;
+  border-radius: 18px;
+  padding: 10px;
+  background: #fff0f5;
+  color: #b87591;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tarjeta-familia.activo:hover {
+  transform: translateY(-5px);
+  background: #ffe2ed;
+}
+
+.tarjeta-familia.bloqueado {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #f3eff1;
+}
+
+.contenedor-foto {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 13px;
+  overflow: hidden;
+  position: relative;
+  background: #f5dce6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.contenedor-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.candado-foto {
+  position: absolute;
+  font-size: 30px;
+}
+
+.tarjeta-familia strong {
+  font-size: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-familia span {
+  font-size: 11px;
+  text-align: center;
+}
+
+.cerrar-ventana {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  border: none;
+  background: #fff0f5;
+  color: #bd7895;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 5;
+}
+
+/* VENTANA PERSONAL */
+
+.ventana-persona {
+  width: min(520px, 100%);
+  max-width: 520px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.foto-persona {
+  width: 160px;
+  height: 190px;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  margin: 10px auto 20px;
+  display: block;
+  border: 3px solid #f3cada;
+  box-sizing: border-box;
+}
+
+/* NIETOS */
+
+.seccion-nietos {
+  border-top: 1px solid #f1c5d6;
+  margin-top: 25px;
+  padding-top: 25px;
+}
+
+.seccion-nietos h2 {
+  font-size: 23px;
+  text-align: center;
+}
+
+.lista-nietos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.tarjeta-nieto {
+  background: #fff0f5;
+  border: 1px solid #f3cada;
+  border-radius: 18px;
+  padding: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tarjeta-nieto img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.tarjeta-nieto strong {
+  display: block;
+  color: #b87591;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-nieto p {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-nieto .boton-candado {
+  margin-bottom: 12px;
+}
+
+/* CANDADOS Y AUDIOS */
+
+.sorpresa-audio {
+  margin: 25px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.boton-candado {
+  width: 70px;
+  height: 70px;
+  min-width: 70px;
+  border: 1px solid #e8b8c8;
+  border-radius: 50%;
+  background: #fff0f5;
+  font-size: 30px;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 5px 15px #e9a6bf40;
+}
+
+.boton-candado:hover {
+  transform: scale(1.12);
+  background: #f9dce9;
+}
+
+.audio-revelado {
+  width: 100%;
+  min-width: 0;
+  animation: aparecerAudio 0.7s ease;
+  text-align: center;
+}
+
+.audio-revelado audio {
+  width: 100%;
+  max-width: 350px;
+}
+
+.candado-abierto {
+  display: block;
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.texto-candado {
+  font-size: 13px !important;
+  color: #bd879b !important;
+}
+
+@keyframes aparecerAudio {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TABLETS */
+
+@media (max-width: 768px) {
+  .ventana-familia,
+  .ventana-persona {
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+  }
+
+  .lista-familia {
+    gap: 10px;
+  }
+
+  .tarjeta-familia {
+    padding: 8px;
+  }
+}
+
+/* TELEFONOS */
+
+@media (max-width: 480px) {
+  .ventana-familia,
+  .ventana-persona {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    padding: 28px 14px;
+    border-radius: 20px;
+  }
+
+  .lista-familia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin: 20px 0;
+  }
+
+  .tarjeta-familia {
+    padding: 6px;
+    border-radius: 13px;
+    gap: 7px;
+  }
+
+  .tarjeta-familia strong {
+    font-size: 12px;
+  }
+
+  .tarjeta-familia span {
+    font-size: 10px;
+  }
+
+  .contenedor-foto {
+    border-radius: 10px;
+  }
+
+  .candado-foto {
+    font-size: 25px;
+  }
+
+  .cerrar-ventana {
+    top: 9px;
+    right: 9px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .foto-persona {
+    width: 135px;
+    height: 165px;
+    margin: 12px auto 18px;
+  }
+
+  .lista-nietos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .tarjeta-nieto {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .tarjeta-nieto p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .seccion-nietos {
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .seccion-nietos h2 {
+    font-size: 20px;
+  }
+
+  .boton-candado {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    font-size: 27px;
+  }
+
+  .audio-revelado audio {
+    max-width: 100%;
+  }
+}
+
+/* TELEFONOS MUY PEQUEÑOS */
+
+@media (max-width: 350px) {
+  .ventana-familia,
+  .ventana-persona {
+    padding: 25px 10px;
+  }
+
+  .lista-familia {
+    gap: 5px;
+  }
+
+  .tarjeta-familia {
+    padding: 5px;
+  }
+
+  .tarjeta-familia strong {
+    font-size: 11px;
+  }
+
+  .lista-nietos {
+    gap: 7px;
+  }
+
+  .tarjeta-nieto {
+    padding: 6px;
+  }
+}
+
+/* MEJORAS PARA PANTALLAS TACTILES */
+
+@media (hover: none) {
+  .tarjeta-familia.activo:hover,
+  .boton-candado:hover {
+    transform: none;
+  }
+}
