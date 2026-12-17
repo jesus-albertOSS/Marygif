@@ -596,3 +596,221 @@
     padding: 12px 6px;
   }
 }
+
+/* =====================================
+   MINIJUEGO DE RECUERDOS - RESPONSIVE
+===================================== */
+
+.juego-recuerdos {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.juego-recuerdos h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.instrucciones-juego {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+/* MARCADOR */
+
+.marcador-juego {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.marcador-juego div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff0f5;
+  padding: 10px 15px;
+  border-radius: 14px;
+  flex: 1;
+}
+
+.marcador-juego span {
+  font-size: 12px;
+}
+
+.marcador-juego strong {
+  font-size: 22px;
+  color: #d65b91;
+}
+
+/* BARRA DE PROGRESO */
+
+.barra-progreso-juego {
+  width: 100%;
+  height: 12px;
+  background: #f5dce7;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.barra-progreso-llenado {
+  height: 100%;
+  background: linear-gradient(90deg, #ed91b9, #d65b91);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* TABLERO 4X4 */
+
+.tablero-juego {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 340px);
+  margin: 20px auto;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #fce8f0;
+  border-radius: 20px;
+}
+
+/* PIEZAS */
+
+.pieza-juego {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 2px solid #f4c6d9;
+  border-radius: 13px;
+  background: #ffffff;
+  font-size: clamp(24px, 7vw, 38px);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pieza-juego:active {
+  transform: scale(0.92);
+}
+
+.pieza-juego.pieza-seleccionada {
+  background: #ffd3e5;
+  border: 3px solid #d65b91;
+  transform: scale(0.92);
+  box-shadow: 0 0 12px rgba(214, 91, 145, 0.35);
+}
+
+/* MENSAJES */
+
+.mensaje-juego {
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 42px;
+  margin: 12px auto;
+  text-align: center;
+}
+
+/* BOTON REINICIAR */
+
+.boton-secundario-juego {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 25px;
+  background: #f5d5e3;
+  color: #8d4565;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* RESULTADO */
+
+.resultado-juego {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  text-align: center;
+}
+
+.resultado-juego p {
+  line-height: 1.6;
+}
+
+/* TELEFONOS */
+
+@media (max-width: 480px) {
+
+  .juego-recuerdos {
+    padding: 5px;
+  }
+
+  .juego-recuerdos h3 {
+    font-size: 19px;
+  }
+
+  .instrucciones-juego {
+    font-size: 13px;
+  }
+
+  .tablero-juego {
+    width: min(100%, 310px);
+    gap: 6px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .pieza-juego {
+    border-radius: 10px;
+    font-size: clamp(25px, 8vw, 34px);
+  }
+
+  .marcador-juego div {
+    padding: 9px 5px;
+  }
+
+  .marcador-juego strong {
+    font-size: 20px;
+  }
+
+  .mensaje-juego {
+    font-size: 13px;
+  }
+
+}
+
+/* TELEFONOS PEQUEÑOS */
+
+@media (max-width: 350px) {
+
+  .tablero-juego {
+    width: 100%;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .pieza-juego {
+    font-size: 25px;
+    border-radius: 8px;
+  }
+
+  .marcador-juego span {
+    font-size: 11px;
+  }
+
+  .marcador-juego strong {
+    font-size: 18px;
+  }
+
+}
