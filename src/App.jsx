@@ -2,6 +2,168 @@
 import { useState, useRef } from "react";
 import "./App.css";
 
+const SIMBOLOS = ["🌸", "💗", "⭐", "🦋"];
+const OBJETIVO_RECUERDOS = 12;
+const MOVIMIENTOS_INICIALES = 10;
+
+// CREAR TABLERO
+function crearTablero() {
+  const tablero = [];
+
+  for (let fila = 0; fila < 4; fila++) {
+    for (let columna = 0; columna < 4; columna++) {
+      let opciones = [...SIMBOLOS];
+
+      if (
+        columna >= 2 &&
+        tablero[fila * 4 + columna - 1].simbolo ===
+          tablero[fila * 4 + columna - 2].simbolo
+      ) {
+        opciones = opciones.filter(
+          (simbolo) =>
+            simbolo !== tablero[fila * 4 + columna - 1].simbolo
+        );
+      }
+
+      if (
+        fila >= 2 &&
+        tablero[(fila - 1) * 4 + columna].simbolo ===
+          tablero[(fila - 2) * 4 + columna].simbolo
+      ) {
+        opciones = opciones.filter(
+          (simbolo) =>
+            simbolo !== tablero[(fila - 1) * 4 + columna].simbolo
+        );
+      }
+
+      const simbolo =
+        opciones[Math.floor(Math.random() * opciones.length)];
+
+      tablero.push({
+        id: `${Date.now()}-${fila}-${columna}-${Math.random()}`,
+        simbolo
+      });
+    }
+  }
+
+  return tablero;
+}
+
+// BUSCAR COINCIDENCIAS
+function buscarCoincidencias(tablero) {
+  const coincidencias = new Set();
+
+  for (let fila = 0; fila < 4; fila++) {
+    let columna = 0;
+
+    while (columna < 4) {
+      const inicio = columna;
+      const simbolo = tablero[fila * 4 + columna]?.simbolo;
+
+      if (!simbolo) {
+        columna++;
+        continue;
+      }
+
+      while (
+        columna < 4 &&
+        tablero[fila * 4 + columna]?.simbolo === simbolo
+      ) {
+        columna++;
+      }
+
+      if (columna - inicio >= 3) {
+        for (let c = inicio; c < columna; c++) {
+          coincidencias.add(fila * 4 + c);
+        }
+      }
+    }
+  }
+
+  for (let columna = 0; columna < 4; columna++) {
+    let fila = 0;
+
+    while (fila < 4) {
+      const inicio = fila;
+      const simbolo = tablero[fila * 4 + columna]?.simbolo;
+
+      if (!simbolo) {
+        fila++;
+        continue;
+      }
+
+      while (
+        fila < 4 &&
+        tablero[fila * 4 + columna]?.simbolo === simbolo
+      ) {
+        fila++;
+      }
+
+      if (fila - inicio >= 3) {
+        for (let f = inicio; f < fila; f++) {
+          coincidencias.add(f * 4 + columna);
+        }
+      }
+    }
+  }
+
+  return coincidencias;
+}
+
+// GRAVEDAD DEL TABLERO
+function aplicarGravedad(tablero) {
+  const nuevoTablero = Array(16).fill(null);
+
+  for (let columna = 0; columna < 4; columna++) {
+    const piezas = [];
+
+    for (let fila = 3; fila >= 0; fila--) {
+      const pieza = tablero[fila * 4 + columna];
+
+      if (pieza) {
+        piezas.push(pieza);
+      }
+    }
+
+    for (let fila = 3; fila >= 0; fila--) {
+      nuevoTablero[fila * 4 + columna] =
+        piezas.shift() || {
+          id: `${Date.now()}-${Math.random()}`,
+          simbolo: SIMBOLOS[
+            Math.floor(Math.random() * SIMBOLOS.length)
+          ]
+        };
+    }
+  }
+
+  return nuevoTablero;
+}
+
+// RESOLVER COMBINACIONES
+function resolverTablero(tablero) {
+  let nuevoTablero = [...tablero];
+  let totalEliminadas = 0;
+  let coincidencias = buscarCoincidencias(nuevoTablero);
+  let intentos = 0;
+
+  while (coincidencias.size > 0 && intentos < 30) {
+    totalEliminadas += coincidencias.size;
+
+    nuevoTablero = nuevoTablero.map((pieza, indice) =>
+      coincidencias.has(indice) ? null : pieza
+    );
+
+    nuevoTablero = aplicarGravedad(nuevoTablero);
+    coincidencias = buscarCoincidencias(nuevoTablero);
+    intentos++;
+  }
+
+  return {
+    tablero: nuevoTablero,
+    eliminadas: totalEliminadas
+  };
+}
+
 function App() {
   const [mostrarRegalos, setMostrarRegalos] = useState(false);
   const [desbloqueado, setDesbloqueado] = useState(0);
@@ -12,12 +174,26 @@ function App() {
   const [personaAbierta, setPersonaAbierta] = useState(null);
   const [audioAbierto, setAudioAbierto] = useState({});
 
-  // ESTADOS DE LOS RECUERDOS
+  // JUEGO DE RECUERDOS
+  const [juegoIniciado, setJuegoIniciado] = useState(false);
+  const [juegoGanado, setJuegoGanado] = useState(false);
+  const [juegoPerdido, setJuegoPerdido] = useState(false);
+  const [tablero, setTablero] = useState(() => crearTablero());
+  const [piezaSeleccionada, setPiezaSeleccionada] = useState(null);
+  const [piezasEliminadas, setPiezasEliminadas] = useState(0);
+  const [movimientosRestantes, setMovimientosRestantes] = useState(
+    MOVIMIENTOS_INICIALES
+  );
+  const [mensajeJuego, setMensajeJuego] = useState(
+    "Combina tres piezas iguales para abrir el candado ♡"
+  );
+
+  // FOTOGRAFIAS DE RECUERDOS
   const [recuerdosIniciados, setRecuerdosIniciados] = useState(false);
   const [recuerdoActual, setRecuerdoActual] = useState(0);
   const [recuerdosTerminados, setRecuerdosTerminados] = useState(false);
 
-  // MUSICA DE FONDO
+  // MUSICA
   const musicaFondoRef = useRef(null);
   const musicaIniciadaRef = useRef(false);
   const audiosVozActivosRef = useRef(new Set());
@@ -25,6 +201,7 @@ function App() {
   const VOLUMEN_NORMAL = 0.12;
   const VOLUMEN_VOZ = 0.04;
 
+  // REGALOS
   const regalos = [
     {
       titulo: "Para mamá",
@@ -56,6 +233,7 @@ function App() {
     }
   ];
 
+  // FAMILIA
   const familia = [
     {
       id: "sara",
@@ -80,6 +258,7 @@ function App() {
     }
   ];
 
+  // NIETOS
   const nietos = [
     {
       id: "nieto1",
@@ -97,7 +276,7 @@ function App() {
     }
   ];
 
-  // LAS CINCO FOTOGRAFIAS DE RECUERDOS
+  // RECUERDOS
   const recuerdos = [
     "/fotos/recuerdo1.jpg",
     "/fotos/recuerdo2.jpg",
@@ -106,15 +285,16 @@ function App() {
     "/fotos/recuerdo5.jpg"
   ];
 
-  // INICIAR MUSICA
+  // INICIAR MUSICA DE FONDO
   function iniciarMusicaFondo() {
     const musica = musicaFondoRef.current;
 
     if (!musica || musicaIniciadaRef.current) return;
 
-    musica.volume = audiosVozActivosRef.current.size > 0
-      ? VOLUMEN_VOZ
-      : VOLUMEN_NORMAL;
+    musica.volume =
+      audiosVozActivosRef.current.size > 0
+        ? VOLUMEN_VOZ
+        : VOLUMEN_NORMAL;
 
     musica.play()
       .then(() => {
@@ -125,7 +305,7 @@ function App() {
       });
   }
 
-  // CAMBIAR VOLUMEN CUANDO SE REPRODUCEN LAS VOCES
+  // CONTROLAR VOLUMEN DE LAS VOCES
   function manejarAudioVoz(id, reproduciendo) {
     const musica = musicaFondoRef.current;
 
@@ -137,14 +317,13 @@ function App() {
 
     if (!musica || !musicaIniciadaRef.current) return;
 
-    if (audiosVozActivosRef.current.size > 0) {
-      musica.volume = VOLUMEN_VOZ;
-    } else {
-      musica.volume = VOLUMEN_NORMAL;
-    }
+    musica.volume =
+      audiosVozActivosRef.current.size > 0
+        ? VOLUMEN_VOZ
+        : VOLUMEN_NORMAL;
   }
 
-  // DETENER AUDIOS DE VOZ CUANDO SE CIERRA SU VENTANA
+  // DETENER VOCES
   function detenerAudiosVoz() {
     const audios = document.querySelectorAll(".pagina audio");
 
@@ -164,10 +343,9 @@ function App() {
     }
   }
 
-  // DETENER MUSICA AL FINALIZAR TODO
+  // DETENER MUSICA AL FINAL
   function detenerMusicaFinal() {
     const musica = musicaFondoRef.current;
-
     const audios = document.querySelectorAll(".pagina audio");
 
     audios.forEach((audio) => {
@@ -192,19 +370,26 @@ function App() {
   function abrirRegalo(index) {
     if (index > desbloqueado) return;
 
-    // LA MUSICA COMIENZA AL ABRIR EL PRIMER REGALO
     if (index === 0) {
       iniciarMusicaFondo();
     }
 
-    // ABRIR LA SECCION DE LA FAMILIA
     if (index === 2) {
       setMostrarFamilia(true);
       return;
     }
 
-    // REINICIAR PRESENTACION DE RECUERDOS
     if (index === 1) {
+      setJuegoIniciado(false);
+      setJuegoGanado(false);
+      setJuegoPerdido(false);
+      setTablero(crearTablero());
+      setPiezaSeleccionada(null);
+      setPiezasEliminadas(0);
+      setMovimientosRestantes(MOVIMIENTOS_INICIALES);
+      setMensajeJuego(
+        "Combina tres piezas iguales para abrir el candado ♡"
+      );
       setRecuerdosIniciados(false);
       setRecuerdoActual(0);
       setRecuerdosTerminados(false);
@@ -213,7 +398,7 @@ function App() {
     setMensajeAbierto(index);
   }
 
-  // CONTINUAR AL SIGUIENTE REGALO
+  // CONTINUAR REGALOS
   function continuarRegalo() {
     if (mensajeAbierto === 4) {
       detenerMusicaFinal();
@@ -228,14 +413,101 @@ function App() {
     setMensajeAbierto(null);
   }
 
-  // INICIAR RECUERDOS
+  // INICIAR JUEGO
   function iniciarRecuerdos() {
+    setJuegoIniciado(true);
+    setJuegoGanado(false);
+    setJuegoPerdido(false);
+    setTablero(crearTablero());
+    setPiezaSeleccionada(null);
+    setPiezasEliminadas(0);
+    setMovimientosRestantes(MOVIMIENTOS_INICIALES);
+    setMensajeJuego("¡Vamos a encontrar las combinaciones! ♡");
+  }
+
+  // INTERCAMBIAR CUALQUIER PIEZA
+  function seleccionarPieza(indice) {
+    if (juegoGanado || juegoPerdido) return;
+
+    if (piezaSeleccionada === null) {
+      setPiezaSeleccionada(indice);
+      setMensajeJuego(
+        "Ahora elige cualquier otra pieza para intercambiarla ♡"
+      );
+      return;
+    }
+
+    if (piezaSeleccionada === indice) {
+      setPiezaSeleccionada(null);
+      setMensajeJuego("Selecciona otra pieza para intercambiarla.");
+      return;
+    }
+
+    const nuevoTablero = [...tablero];
+
+    const temporal = nuevoTablero[piezaSeleccionada];
+    nuevoTablero[piezaSeleccionada] = nuevoTablero[indice];
+    nuevoTablero[indice] = temporal;
+
+    const coincidencias = buscarCoincidencias(nuevoTablero);
+    const nuevosMovimientos = movimientosRestantes - 1;
+
+    // SI NO HAY COMBINACION, CONSERVAR EL INTERCAMBIO
+    if (coincidencias.size === 0) {
+      setTablero(nuevoTablero);
+      setPiezaSeleccionada(null);
+      setMovimientosRestantes(nuevosMovimientos);
+
+      if (nuevosMovimientos <= 0) {
+        setJuegoPerdido(true);
+        setMensajeJuego(
+          "¡Se acabaron los movimientos! Inténtalo otra vez ❤️"
+        );
+      } else {
+        setMensajeJuego(
+          "Las piezas se han movido. ¡Busca una combinación! ♡"
+        );
+      }
+
+      return;
+    }
+
+    // SI HAY COMBINACION, ELIMINAR PIEZAS
+    const resultado = resolverTablero(nuevoTablero);
+    const nuevoTotal = piezasEliminadas + resultado.eliminadas;
+
+    setTablero(resultado.tablero);
+    setPiezaSeleccionada(null);
+    setPiezasEliminadas(nuevoTotal);
+    setMovimientosRestantes(nuevosMovimientos);
+
+    if (nuevoTotal >= OBJETIVO_RECUERDOS) {
+      setJuegoGanado(true);
+      setMensajeJuego(
+        "¡Lo conseguiste! El candado se ha abierto ❤️"
+      );
+    } else if (nuevosMovimientos <= 0) {
+      setJuegoPerdido(true);
+      setMensajeJuego(
+        "¡Casi lo consigues! Puedes intentarlo otra vez."
+      );
+    } else {
+      setMensajeJuego(
+        "¡Muy bien! Has conseguido una combinación ❤️"
+      );
+    }
+  }
+
+  function reiniciarJuego() {
+    iniciarRecuerdos();
+  }
+
+  function abrirFotosRecuerdos() {
     setRecuerdosIniciados(true);
     setRecuerdoActual(0);
     setRecuerdosTerminados(false);
   }
 
-  // SIGUIENTE FOTOGRAFIA
   function siguienteRecuerdo() {
     if (recuerdoActual < recuerdos.length - 1) {
       setRecuerdoActual((anterior) => anterior + 1);
@@ -249,7 +521,7 @@ function App() {
     setPersonaAbierta(persona);
   }
 
-  // TERMINAR DESCRIPCION
+  // TERMINAR DESCRIPCION DE CADA HIJO
   function terminarDescripcion() {
     if (!personaAbierta) return;
 
@@ -260,9 +532,15 @@ function App() {
     );
 
     if (indice !== -1) {
+      const nuevoProgreso = indice + 1;
+
       setFamiliaDesbloqueada((anterior) =>
-        Math.max(anterior, indice + 1)
+        Math.max(anterior, nuevoProgreso)
       );
+
+      if (nuevoProgreso === familia.length) {
+        setDesbloqueado((anterior) => Math.max(anterior, 3));
+      }
     }
 
     setPersonaAbierta(null);
@@ -276,16 +554,23 @@ function App() {
     }));
   }
 
-  // VOLVER A FAMILIA
   function volverAFamilia() {
     detenerAudiosVoz();
     setPersonaAbierta(null);
   }
 
+  // NUEVO BOTON: TERMINAR LO QUE ADMIRAMOS
+  function terminarFamilia() {
+    detenerAudiosVoz();
+    setPersonaAbierta(null);
+    setMostrarFamilia(false);
+
+    // DESBLOQUEAR UN MENSAJE DE AMOR
+    setDesbloqueado((anterior) => Math.max(anterior, 3));
+  }
+
   return (
     <main className="pagina">
-
-      {/* UNICA MUSICA AMBIENTAL */}
 
       <audio
         ref={musicaFondoRef}
@@ -361,8 +646,7 @@ function App() {
             {desbloqueado + 1} de {regalos.length} regalos desbloqueados ♡
           </p>
 
-          {/* MENSAJES DE LOS REGALOS */}
-
+          {/* VENTANA DE CADA REGALO */}
           {mensajeAbierto !== null && (
 
             <div className="fondo-ventana">
@@ -377,17 +661,21 @@ function App() {
                   {regalos[mensajeAbierto].icono}
                 </div>
 
-                {/* PRESENTACION DE RECUERDOS */}
-
+                {/* RECUERDOS */}
                 {mensajeAbierto === 1 ? (
 
                   <div className="sorpresa-audio">
 
-                    {!recuerdosIniciados ? (
+                    {!juegoIniciado ? (
 
                       <>
                         <p>
-                          He preparado cinco recuerdos especiales para ti...
+                          Antes de descubrir nuestros recuerdos,
+                          tendrás que abrir este pequeño candado.
+                        </p>
+
+                        <p>
+                          ¡Combina las piezas para conseguirlo! ❤️
                         </p>
 
                         <button
@@ -398,13 +686,136 @@ function App() {
                         </button>
 
                         <p className="texto-candado">
-                          Toca el candado para descubrirlos ♡
+                          Toca el candado para comenzar ♡
                         </p>
                       </>
+
+                    ) : !juegoGanado && !juegoPerdido ? (
+
+                      <div className="juego-recuerdos">
+
+                        <h3>Un pequeño desafío para ti ♡</h3>
+
+                        <p className="instrucciones-juego">
+                          Intercambia cualquier dos piezas para juntar
+                          tres o más iguales.
+                        </p>
+
+                        <div className="marcador-juego">
+
+                          <div>
+                            <span>Eliminadas</span>
+                            <strong>
+                              {Math.min(
+                                piezasEliminadas,
+                                OBJETIVO_RECUERDOS
+                              )}
+                              /{OBJETIVO_RECUERDOS}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span>Movimientos</span>
+                            <strong>{movimientosRestantes}</strong>
+                          </div>
+
+                        </div>
+
+                        <div className="barra-progreso-juego">
+                          <div
+                            className="barra-progreso-llenado"
+                            style={{
+                              width: `${Math.min(
+                                (piezasEliminadas /
+                                  OBJETIVO_RECUERDOS) * 100,
+                                100
+                              )}%`
+                            }}
+                          />
+                        </div>
+
+                        <div className="tablero-juego">
+
+                          {tablero.map((pieza, indice) => (
+
+                            <button
+                              key={pieza.id}
+                              className={`pieza-juego ${
+                                piezaSeleccionada === indice
+                                  ? "pieza-seleccionada"
+                                  : ""
+                              }`}
+                              onClick={() => seleccionarPieza(indice)}
+                              aria-label={`Pieza ${pieza.simbolo}`}
+                            >
+                              {pieza.simbolo}
+                            </button>
+
+                          ))}
+
+                        </div>
+
+                        <p className="mensaje-juego">
+                          {mensajeJuego}
+                        </p>
+
+                        <button
+                          className="boton-secundario-juego"
+                          onClick={reiniciarJuego}
+                        >
+                          Empezar de nuevo
+                        </button>
+
+                      </div>
+
+                    ) : juegoPerdido ? (
+
+                      <div className="resultado-juego">
+
+                        <div className="candado-abierto">💗</div>
+
+                        <h2>¡No te rindas!</h2>
+
+                        <p>
+                          Cada intento nos acerca a nuestros recuerdos.
+                          ¡Vamos una vez más!
+                        </p>
+
+                        <button
+                          className="boton"
+                          onClick={reiniciarJuego}
+                        >
+                          Intentarlo otra vez ♡
+                        </button>
+
+                      </div>
+
+                    ) : !recuerdosIniciados ? (
+
+                      <div className="resultado-juego">
+
+                        <div className="candado-abierto">🔓</div>
+
+                        <h2>¡Lo conseguiste, mamá!</h2>
+
+                        <p>
+                          Has abierto el candado. Ahora puedes descubrir
+                          nuestros cinco recuerdos especiales.
+                        </p>
+
+                        <button
+                          className="boton"
+                          onClick={abrirFotosRecuerdos}
+                        >
+                          Descubrir mis recuerdos ♡
+                        </button>
+
+                      </div>
 
                     ) : !recuerdosTerminados ? (
 
                       <>
+
                         <p>
                           Un pequeño viaje por nuestros recuerdos ❤️
                         </p>
@@ -435,6 +846,7 @@ function App() {
                             ? "Finalizar recuerdos ♡"
                             : "Siguiente foto ♡"}
                         </button>
+
                       </>
 
                     ) : (
@@ -463,7 +875,6 @@ function App() {
                 )}
 
                 {/* AUDIO DEL ABUELO */}
-
                 {mensajeAbierto === 4 && (
 
                   <div className="sorpresa-audio">
@@ -527,8 +938,7 @@ function App() {
 
           )}
 
-          {/* SECCION DE LOS HIJOS */}
-
+          {/* LO QUE ADMIRAMOS */}
           {mostrarFamilia && (
 
             <div className="fondo-ventana">
@@ -603,6 +1013,14 @@ function App() {
                   {Math.min(familiaDesbloqueada + 1, 3)} de 3 hijos descubiertos ♡
                 </p>
 
+                {/* NUEVO BOTON PARA TERMINAR ESTA SECCION */}
+                <button
+                  className="boton"
+                  onClick={terminarFamilia}
+                >
+                  He terminado de leer ♡
+                </button>
+
               </div>
 
             </div>
@@ -610,7 +1028,6 @@ function App() {
           )}
 
           {/* DESCRIPCION DE CADA HIJO */}
-
           {personaAbierta && (
 
             <div className="fondo-ventana">
@@ -636,8 +1053,7 @@ function App() {
 
                 <p>{personaAbierta.descripcion}</p>
 
-                {/* FOTOS Y AUDIOS DE LOS NIETOS DENTRO DE SARA */}
-
+                {/* NIETOS DE SARA */}
                 {personaAbierta.id === "sara" && (
 
                   <div className="seccion-nietos">
@@ -719,7 +1135,6 @@ function App() {
                 )}
 
                 {/* AUDIO DEL HIJO */}
-
                 <div className="sorpresa-audio">
 
                   {!audioAbierto[personaAbierta.id] ? (
