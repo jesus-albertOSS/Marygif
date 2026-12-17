@@ -199,7 +199,7 @@ function App() {
   const audiosVozActivosRef = useRef(new Set());
 
   const VOLUMEN_NORMAL = 0.12;
-  const VOLUMEN_VOZ = 0.01;
+  const VOLUMEN_VOZ = 0.03;
 
   // REGALOS
   const regalos = [
