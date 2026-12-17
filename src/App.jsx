@@ -204,7 +204,7 @@ function App() {
   // REGALOS
   const regalos = [
     {
-      titulo: "Para mamá",
+      titulo: "Para la mamá",
       icono: "💌",
       mensaje:
         "Mamá, hoy quiero recordarte lo especial que eres para mí. Gracias por tu amor, tus sacrificios y por estar siempre presente. Eres una persona maravillosa y me siento muy afortunado de tenerte en mi vida. ¡Feliz cumpleaños!"
