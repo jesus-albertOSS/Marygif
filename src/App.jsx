@@ -199,7 +199,7 @@ function App() {
   const audiosVozActivosRef = useRef(new Set());
 
   const VOLUMEN_NORMAL = 0.12;
-  const VOLUMEN_VOZ = 0.04;
+  const VOLUMEN_VOZ = 0.01;
 
   // REGALOS
   const regalos = [
@@ -559,13 +559,12 @@ function App() {
     setPersonaAbierta(null);
   }
 
-  // NUEVO BOTON: TERMINAR LO QUE ADMIRAMOS
+  // TERMINAR LO QUE ADMIRAMOS
   function terminarFamilia() {
     detenerAudiosVoz();
     setPersonaAbierta(null);
     setMostrarFamilia(false);
 
-    // DESBLOQUEAR UN MENSAJE DE AMOR
     setDesbloqueado((anterior) => Math.max(anterior, 3));
   }
 
@@ -1013,7 +1012,6 @@ function App() {
                   {Math.min(familiaDesbloqueada + 1, 3)} de 3 hijos descubiertos ♡
                 </p>
 
-                {/* NUEVO BOTON PARA TERMINAR ESTA SECCION */}
                 <button
                   className="boton"
                   onClick={terminarFamilia}
