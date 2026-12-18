@@ -393,29 +393,6 @@ function App() {
     }
   }
 
-  // DETENER MUSICA AL FINAL
-  function detenerMusicaFinal() {
-    const musica = musicaFondoRef.current;
-    const audios = document.querySelectorAll(".pagina audio");
-
-    audios.forEach((audio) => {
-      if (audio !== musica) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-    });
-
-    audiosVozActivosRef.current.clear();
-
-    if (musica) {
-      musica.pause();
-      musica.currentTime = 0;
-      cambiarVolumenMusica(VOLUMEN_NORMAL);
-    }
-
-    musicaIniciadaRef.current = false;
-  }
-
   // ABRIR REGALO
   function abrirRegalo(index) {
     if (index > desbloqueado) return;
@@ -450,11 +427,8 @@ function App() {
 
   // CONTINUAR REGALOS
   function continuarRegalo() {
-    if (mensajeAbierto === 4) {
-      detenerMusicaFinal();
-    } else {
-      detenerAudiosVoz();
-    }
+    // La música de fondo continúa incluso después del último regalo.
+    detenerAudiosVoz();
 
     setDesbloqueado((anterior) =>
       Math.min(anterior + 1, regalos.length - 1)
