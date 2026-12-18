@@ -427,7 +427,6 @@ function App() {
 
   // CONTINUAR REGALOS
   function continuarRegalo() {
-    // La música de fondo continúa incluso después del último regalo.
     detenerAudiosVoz();
 
     setDesbloqueado((anterior) =>
