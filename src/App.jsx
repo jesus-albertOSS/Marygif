@@ -233,7 +233,7 @@ function App() {
       titulo: "Un pequeño toque",
       icono: "🦋",
       mensaje:
-        "Esto fue un poco de mi imaginación. De verdad me gustaría que fuera esta persona quien te dijera estas palabras, pero lo más cercano a eso que pude hacer fue esto. Sé que no se parece mucho y que nunca lo hará, pero espero que pueda llegar a tu corazón."
+        "Esto fue un poco de mi imaginación. De verdad me gustaría que fuera esta persona quien te dijera estas palabras, pero lo más cercano a eso que pude hacer fue esto, pero espero que pueda llegar a tu corazón."
     }
   ];
 
