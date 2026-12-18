@@ -1,4 +1,3 @@
-
 import { useState, useRef } from "react";
 import "./App.css";
 
@@ -198,6 +197,10 @@ function App() {
   const musicaIniciadaRef = useRef(false);
   const audiosVozActivosRef = useRef(new Set());
 
+  // CONTROL DE VOLUMEN COMPATIBLE CON MOVILES
+  const audioContextRef = useRef(null);
+  const gananciaMusicaRef = useRef(null);
+
   const VOLUMEN_NORMAL = 0.12;
   const VOLUMEN_VOZ = 0.02;
 
@@ -285,42 +288,89 @@ function App() {
     "/fotos/recuerdo5.jpg"
   ];
 
+  // CAMBIAR VOLUMEN DE LA MUSICA
+  function cambiarVolumenMusica(volumen) {
+    const musica = musicaFondoRef.current;
+    const contexto = audioContextRef.current;
+    const ganancia = gananciaMusicaRef.current;
+
+    if (!musica) return;
+
+    if (contexto && ganancia) {
+      ganancia.gain.cancelScheduledValues(contexto.currentTime);
+      ganancia.gain.setTargetAtTime(
+        volumen,
+        contexto.currentTime,
+        0.08
+      );
+    } else {
+      musica.volume = volumen;
+    }
+  }
+
   // INICIAR MUSICA DE FONDO
-  function iniciarMusicaFondo() {
+  async function iniciarMusicaFondo() {
     const musica = musicaFondoRef.current;
 
     if (!musica || musicaIniciadaRef.current) return;
 
-    musica.volume =
-      audiosVozActivosRef.current.size > 0
-        ? VOLUMEN_VOZ
-        : VOLUMEN_NORMAL;
+    try {
+      // En móviles, AudioContext permite controlar el volumen de forma fiable.
+      if (!audioContextRef.current) {
+        const AudioContextClass =
+          window.AudioContext || window.webkitAudioContext;
 
-    musica.play()
-      .then(() => {
-        musicaIniciadaRef.current = true;
-      })
-      .catch((error) => {
-        console.error("No se pudo iniciar la música:", error);
-      });
+        if (AudioContextClass) {
+          const contexto = new AudioContextClass();
+          const fuente = contexto.createMediaElementSource(musica);
+          const ganancia = contexto.createGain();
+
+          fuente.connect(ganancia);
+          ganancia.connect(contexto.destination);
+
+          audioContextRef.current = contexto;
+          gananciaMusicaRef.current = ganancia;
+
+          // El volumen lo controla GainNode, no el elemento audio.
+          musica.volume = 1;
+        }
+      }
+
+      const contexto = audioContextRef.current;
+
+      // Safari/iOS puede suspender el contexto hasta una interacción.
+      if (contexto && contexto.state !== "running") {
+        await contexto.resume();
+      }
+
+      const volumenInicial =
+        audiosVozActivosRef.current.size > 0
+          ? VOLUMEN_VOZ
+          : VOLUMEN_NORMAL;
+
+      cambiarVolumenMusica(volumenInicial);
+      await musica.play();
+      musicaIniciadaRef.current = true;
+    } catch (error) {
+      console.error("No se pudo iniciar o controlar la música:", error);
+    }
   }
 
   // CONTROLAR VOLUMEN DE LAS VOCES
   function manejarAudioVoz(id, reproduciendo) {
-    const musica = musicaFondoRef.current;
-
     if (reproduciendo) {
       audiosVozActivosRef.current.add(id);
     } else {
       audiosVozActivosRef.current.delete(id);
     }
 
-    if (!musica || !musicaIniciadaRef.current) return;
+    if (!musicaIniciadaRef.current) return;
 
-    musica.volume =
+    cambiarVolumenMusica(
       audiosVozActivosRef.current.size > 0
         ? VOLUMEN_VOZ
-        : VOLUMEN_NORMAL;
+        : VOLUMEN_NORMAL
+    );
   }
 
   // DETENER VOCES
@@ -339,7 +389,7 @@ function App() {
     const musica = musicaFondoRef.current;
 
     if (musica && musicaIniciadaRef.current) {
-      musica.volume = VOLUMEN_NORMAL;
+      cambiarVolumenMusica(VOLUMEN_NORMAL);
     }
   }
 
@@ -360,7 +410,7 @@ function App() {
     if (musica) {
       musica.pause();
       musica.currentTime = 0;
-      musica.volume = VOLUMEN_NORMAL;
+      cambiarVolumenMusica(VOLUMEN_NORMAL);
     }
 
     musicaIniciadaRef.current = false;
