@@ -1,3 +1,4 @@
+
 import { useState, useRef } from "react";
 import "./App.css";
 
@@ -279,13 +280,34 @@ function App() {
     }
   ];
 
-  // RECUERDOS
+  // RECUERDOS CON DESCRIPCIONES INDIVIDUALES
+  // Puedes cambiar cada descripción por el texto que quieras.
   const recuerdos = [
-    "/fotos/recuerdo1.jpg",
-    "/fotos/recuerdo2.jpg",
-    "/fotos/recuerdo3.jpg",
-    "/fotos/recuerdo4.jpg",
-    "/fotos/recuerdo5.jpg"
+    {
+      foto: "/fotos/recuerdo1.jpg",
+      descripcion:
+        "Una hija y unos nietos que te aman mucho y estan muy orgullosos. ❤️"
+    },
+    {
+      foto: "/fotos/recuerdo2.jpg",
+      descripcion:
+        "Un hijo que te ama mucho y se le hace dificil expresartelo. 🌷"
+    },
+    {
+      foto: "/fotos/recuerdo3.jpg",
+      descripcion:
+        "Un hijo que te ama mucho y siempre estara para ti. 💗"
+    },
+    {
+      foto: "/fotos/recuerdo4.jpg",
+      descripcion:
+        "Tus pequeñas creaciones felices de tener a una mama como usted. 🦋"
+    },
+    {
+      foto: "/fotos/recuerdo5.jpg",
+      descripcion:
+        "Un amor donde siempre tendras un corazon que te ama. ❤️"
+    }
   ];
 
   // CAMBIAR VOLUMEN DE LA MUSICA
@@ -315,7 +337,6 @@ function App() {
     if (!musica || musicaIniciadaRef.current) return;
 
     try {
-      // En móviles, AudioContext permite controlar el volumen de forma fiable.
       if (!audioContextRef.current) {
         const AudioContextClass =
           window.AudioContext || window.webkitAudioContext;
@@ -331,14 +352,12 @@ function App() {
           audioContextRef.current = contexto;
           gananciaMusicaRef.current = ganancia;
 
-          // El volumen lo controla GainNode, no el elemento audio.
           musica.volume = 1;
         }
       }
 
       const contexto = audioContextRef.current;
 
-      // Safari/iOS puede suspender el contexto hasta una interacción.
       if (contexto && contexto.state !== "running") {
         await contexto.resume();
       }
@@ -719,8 +738,7 @@ function App() {
                         <h3>Un pequeño desafío para ti ♡</h3>
 
                         <p className="instrucciones-juego">
-                          Intercambia cualquier dos piezas para juntar
-                          tres o más iguales.
+                          ¡Se que conoces este juego! mama
                         </p>
 
                         <div className="marcador-juego">
@@ -836,7 +854,7 @@ function App() {
 
                     ) : !recuerdosTerminados ? (
 
-                      <>
+                      <div className="recuerdo-individual">
 
                         <p>
                           Un pequeño viaje por nuestros recuerdos ❤️
@@ -847,7 +865,7 @@ function App() {
                         </p>
 
                         <img
-                          src={recuerdos[recuerdoActual]}
+                          src={recuerdos[recuerdoActual].foto}
                           alt={`Recuerdo ${recuerdoActual + 1}`}
                           style={{
                             width: "100%",
@@ -860,6 +878,13 @@ function App() {
                           }}
                         />
 
+                        {/* DESCRIPCION PERSONALIZADA DE CADA FOTO */}
+                        <div className="descripcion-recuerdo">
+                          <p>
+                            {recuerdos[recuerdoActual].descripcion}
+                          </p>
+                        </div>
+
                         <button
                           className="boton"
                           onClick={siguienteRecuerdo}
@@ -869,7 +894,7 @@ function App() {
                             : "Siguiente foto ♡"}
                         </button>
 
-                      </>
+                      </div>
 
                     ) : (
 
