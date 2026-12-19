@@ -1,10 +1,30 @@
-
 import { useState, useRef } from "react";
 import "./App.css";
 
 const SIMBOLOS = ["🌸", "💗", "⭐", "🦋"];
 const OBJETIVO_RECUERDOS = 12;
 const MOVIMIENTOS_INICIALES = 10;
+
+// FORMATEAR AUTOMATICAMENTE LA FECHA DEL MENSAJE DE AMOR
+function formatearCodigoAmor(valor) {
+  const digitos = valor.replace(/\D/g, "").slice(0, 4);
+
+  if (digitos.length === 0) return "";
+
+  if (digitos.length === 1) {
+    return `0${digitos}/`;
+  }
+
+  if (digitos.length === 2) {
+    return `${digitos}/`;
+  }
+
+  if (digitos.length === 3) {
+    return `${digitos.slice(0, 2)}/0${digitos.slice(2)}`;
+  }
+
+  return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}`;
+}
 
 // CREAR TABLERO
 function crearTablero() {
@@ -174,6 +194,11 @@ function App() {
   const [personaAbierta, setPersonaAbierta] = useState(null);
   const [audioAbierto, setAudioAbierto] = useState({});
 
+  // DESBLOQUEO DEL MENSAJE DE AMOR
+  const [codigoAmor, setCodigoAmor] = useState("");
+  const [amorDesbloqueado, setAmorDesbloqueado] = useState(false);
+  const [errorCodigoAmor, setErrorCodigoAmor] = useState(false);
+
   // JUEGO DE RECUERDOS
   const [juegoIniciado, setJuegoIniciado] = useState(false);
   const [juegoGanado, setJuegoGanado] = useState(false);
@@ -309,6 +334,17 @@ function App() {
         "Un amor donde siempre tendras un corazon que te ama. ❤️"
     }
   ];
+
+  // COMPROBAR FECHA DEL MENSAJE DE AMOR
+  function comprobarCodigoAmor() {
+    if (codigoAmor.trim() === "06/09") {
+      setAmorDesbloqueado(true);
+      setErrorCodigoAmor(false);
+      setCodigoAmor("");
+    } else {
+      setErrorCodigoAmor(true);
+    }
+  }
 
   // CAMBIAR VOLUMEN DE LA MUSICA
   function cambiarVolumenMusica(volumen) {
@@ -908,6 +944,103 @@ function App() {
                           Gracias por todos los recuerdos, por tu amor
                           y por cada momento que nos has regalado.
                         </p>
+
+                      </div>
+
+                    )}
+
+                  </div>
+
+                ) : mensajeAbierto === 3 ? (
+
+                  /* MENSAJE DE AMOR CON AUDIO SECRETO */
+                  <div className="sorpresa-audio">
+
+                    <p>{regalos[mensajeAbierto].mensaje}</p>
+
+                    <p>
+                      Adicional a esto tu Esposo, Te quiere decirte algo. Su cumpleaños desbloqueara su candado. ❤️
+                    </p>
+
+                    {!amorDesbloqueado ? (
+
+                      <>
+
+                        <button
+                          className="boton-candado"
+                          onClick={() => {
+                            setCodigoAmor("");
+                            setErrorCodigoAmor(false);
+                          }}
+                        >
+                          🔒
+                        </button>
+
+                        <p className="texto-candado">
+                          Hay una sorpresa esperando por ti. ♡
+                        </p>
+
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={codigoAmor}
+                          onChange={(e) => {
+                            setCodigoAmor(
+                              formatearCodigoAmor(e.target.value)
+                            );
+                            setErrorCodigoAmor(false);
+                          }}
+                          placeholder="DD/MM"
+                          maxLength={5}
+                          style={{
+                            display: "block",
+                            width: "100%",
+                            maxWidth: "180px",
+                            margin: "12px auto",
+                            padding: "12px",
+                            textAlign: "center",
+                            borderRadius: "12px",
+                            border: "1px solid #e8a9c5",
+                            fontSize: "18px"
+                          }}
+                        />
+
+                        <button
+                          className="boton"
+                          onClick={comprobarCodigoAmor}
+                        >
+                          Abrir sorpresa ♡
+                        </button>
+
+                        {errorCodigoAmor && (
+                          <p style={{ color: "#d94b75" }}>
+                            Esa fecha no es correcta. Inténtalo de nuevo ❤️
+                          </p>
+                        )}
+
+                      </>
+
+                    ) : (
+
+                      <div className="audio-revelado">
+
+                        <div className="candado-abierto">🔓</div>
+
+                        <p>Un mensaje especial para ti, mamá. ❤️</p>
+
+                        <audio
+                          controls
+                          preload="auto"
+                          onPlay={() => manejarAudioVoz("amor", true)}
+                          onPause={() => manejarAudioVoz("amor", false)}
+                          onEnded={() => manejarAudioVoz("amor", false)}
+                        >
+                          <source
+                            src="/audio/amor.mp3"
+                            type="audio/mpeg"
+                          />
+                          Tu navegador no puede reproducir este audio.
+                        </audio>
 
                       </div>
 
