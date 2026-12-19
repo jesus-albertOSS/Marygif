@@ -1,3 +1,4 @@
+
 import { useState, useRef } from "react";
 import "./App.css";
 
@@ -9,21 +10,11 @@ const MOVIMIENTOS_INICIALES = 10;
 function formatearCodigoAmor(valor) {
   const digitos = valor.replace(/\D/g, "").slice(0, 4);
 
-  if (digitos.length === 0) return "";
-
-  if (digitos.length === 1) {
-    return `0${digitos}/`;
+  if (digitos.length <= 2) {
+    return digitos;
   }
 
-  if (digitos.length === 2) {
-    return `${digitos}/`;
-  }
-
-  if (digitos.length === 3) {
-    return `${digitos.slice(0, 2)}/0${digitos.slice(2)}`;
-  }
-
-  return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}`;
+  return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
 }
 
 // CREAR TABLERO
@@ -980,6 +971,7 @@ function App() {
                           Hay una sorpresa esperando por ti. ♡
                         </p>
 
+                        {/* FECHA CORREGIBLE: PERMITE BORRAR Y VOLVER A ESCRIBIR */}
                         <input
                           type="text"
                           inputMode="numeric"
