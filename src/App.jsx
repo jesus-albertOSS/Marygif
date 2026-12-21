@@ -184,6 +184,7 @@ function App() {
   const [familiaDesbloqueada, setFamiliaDesbloqueada] = useState(0);
   const [personaAbierta, setPersonaAbierta] = useState(null);
   const [audioAbierto, setAudioAbierto] = useState({});
+  const [mostrarFinal, setMostrarFinal] = useState(false);
 
   // DESBLOQUEO DEL MENSAJE DE AMOR
   const [codigoAmor, setCodigoAmor] = useState("");
@@ -443,6 +444,10 @@ function App() {
   function abrirRegalo(index) {
     if (index > desbloqueado) return;
 
+    if (index === 4) {
+      setMostrarFinal(false);
+    }
+
     if (index === 0) {
       iniciarMusicaFondo();
     }
@@ -471,9 +476,28 @@ function App() {
     setMensajeAbierto(index);
   }
 
+  // COMPROBAR SI EL REGALO ACTUAL ESTA COMPLETADO
+  function puedeTerminarRegalo() {
+    if (mensajeAbierto === null) return false;
+    if (mensajeAbierto === 0) return true;
+    if (mensajeAbierto === 1) return recuerdosTerminados;
+    if (mensajeAbierto === 3) return amorDesbloqueado;
+    if (mensajeAbierto === 4) return Boolean(audioAbierto.abuelo);
+    return false;
+  }
+
   // CONTINUAR REGALOS
   function continuarRegalo() {
+    if (!puedeTerminarRegalo()) return;
+
     detenerAudiosVoz();
+
+    // AL TERMINAR EL ULTIMO REGALO, MOSTRAR EL MENSAJE FINAL
+    if (mensajeAbierto === 4) {
+      setMensajeAbierto(null);
+      setMostrarFinal(true);
+      return;
+    }
 
     setDesbloqueado((anterior) =>
       Math.min(anterior + 1, regalos.length - 1)
@@ -494,14 +518,14 @@ function App() {
     setMensajeJuego("¡Vamos a encontrar las combinaciones! ♡");
   }
 
-  // INTERCAMBIAR CUALQUIER PIEZA
+  // INTERCAMBIAR PIEZAS ADYACENTES
   function seleccionarPieza(indice) {
     if (juegoGanado || juegoPerdido) return;
 
     if (piezaSeleccionada === null) {
       setPiezaSeleccionada(indice);
       setMensajeJuego(
-        "Ahora elige cualquier otra pieza para intercambiarla ♡"
+        "Ahora elige otra pieza que esté al lado ♡"
       );
       return;
     }
@@ -509,6 +533,21 @@ function App() {
     if (piezaSeleccionada === indice) {
       setPiezaSeleccionada(null);
       setMensajeJuego("Selecciona otra pieza para intercambiarla.");
+      return;
+    }
+
+    // SOLO PERMITIR INTERCAMBIOS ENTRE PIEZAS QUE SE TOCAN
+    const fila1 = Math.floor(piezaSeleccionada / 4);
+    const columna1 = piezaSeleccionada % 4;
+    const fila2 = Math.floor(indice / 4);
+    const columna2 = indice % 4;
+
+    const sonAdyacentes =
+      Math.abs(fila1 - fila2) + Math.abs(columna1 - columna2) === 1;
+
+    if (!sonAdyacentes) {
+      setPiezaSeleccionada(null);
+      setMensajeJuego("Solo puedes mover piezas que estén al lado ♡");
       return;
     }
 
@@ -630,6 +669,8 @@ function App() {
 
   // TERMINAR LO QUE ADMIRAMOS
   function terminarFamilia() {
+    if (familiaDesbloqueada < familia.length) return;
+
     detenerAudiosVoz();
     setPersonaAbierta(null);
     setMostrarFamilia(false);
@@ -1097,9 +1138,7 @@ function App() {
                 <button
                   className="boton"
                   onClick={continuarRegalo}
-                  disabled={
-                    mensajeAbierto === 1 && !recuerdosTerminados
-                  }
+                  disabled={!puedeTerminarRegalo()}
                 >
                   He terminado de leer ♡
                 </button>
@@ -1108,6 +1147,36 @@ function App() {
 
             </div>
 
+          )}
+
+          {/* MENSAJE FINAL DE CUMPLEAÑOS */}
+          {mostrarFinal && (
+            <div className="fondo-ventana">
+              <div className="ventana">
+
+                <button
+                  className="cerrar-ventana"
+                  onClick={() => setMostrarFinal(false)}
+                >
+                  ✕
+                </button>
+
+                <div className="corazon">♡</div>
+
+                <h2>¡Felicidades por este día tan especial!</h2>
+
+                <div className="flor">🌸</div>
+
+                <p>
+                  Espero que te haya gustado este pequeño detalle,
+                  hecho con muchísimo amor.
+                </p>
+
+                <h2>¡Te amamos! ❤️</h2>
+
+                <p className="firma">Con todo nuestro cariño ♡</p>
+              </div>
+            </div>
           )}
 
           {/* LO QUE ADMIRAMOS */}
@@ -1182,12 +1251,13 @@ function App() {
                 </div>
 
                 <p className="progreso">
-                  {Math.min(familiaDesbloqueada + 1, 3)} de 3 hijos descubiertos ♡
+                  {Math.min(familiaDesbloqueada, familia.length)} de {familia.length} hijos descubiertos ♡
                 </p>
 
                 <button
                   className="boton"
                   onClick={terminarFamilia}
+                  disabled={familiaDesbloqueada < familia.length}
                 >
                   He terminado de leer ♡
                 </button>
