@@ -243,13 +243,13 @@ function App() {
       titulo: "Un mensaje de amor",
       icono: "❤️",
       mensaje:
-        "No importa la distancia, los días ni las circunstancias. Siempre tendrás un lugar enorme en mi corazón. Gracias por ser mi mamá. Te quiero muchísimo."
+        "No importa la distancia, los días ni las circunstancias. Siempre tendrás un lugar enorme en nuestros corazones. Gracias por ser nuestra mamá. Te queremos muchísimo."
     },
     {
       titulo: "Un pequeño toque",
       icono: "🦋",
       mensaje:
-        "Esto fue un poco de mi imaginación. De verdad me gustaría que fuera esta persona quien te dijera estas palabras, pero lo más cercano a eso que pude hacer fue esto, pero espero que pueda llegar a tu corazón."
+        "Esto fue un poco de mi imaginación. De verdad me gustaría que fuera esta persona quien te dijera estas palabras, pero lo más cercano a eso que pude hacer fue esto, espero que pueda llegar a tu corazón."
     }
   ];
 
