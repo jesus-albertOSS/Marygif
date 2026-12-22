@@ -962,7 +962,7 @@ function App() {
                     <p>{regalos[mensajeAbierto].mensaje}</p>
 
                     <p>
-                      Adicional a esto tu Esposo, Te quiere decirte algo. Su cumpleaños desbloqueara su candado. ❤️
+                      Adicional a esto tu Esposo, Te quiere decirte algo. ❤️
                     </p>
 
                     <div className="audio-revelado">
